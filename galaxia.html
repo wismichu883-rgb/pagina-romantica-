@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para ti 💖</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* 🎥 fondo */
+.fondo {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: url('fondo.jpg') no-repeat center center/cover;
+    filter: blur(5px) brightness(0.8);
+    z-index: 0;
+}
+
+/* capa rosita */
+.overlay {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,192,203,0.2);
+    z-index: 1;
+}
+
+/* 🌳 canvas */
+canvas {
+    position: absolute;
+    z-index: 2;
+}
+
+/* 💬 mensajes */
+.mensaje {
+    position: absolute;
+    z-index: 10;
+    font-size: 26px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 0 15px #ff4da6, 0 0 30px #ff4da6;
+    padding: 10px 16px;
+    border-radius: 25px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    animation: flotar 10s linear infinite;
+}
+
+@keyframes flotar {
+    0% { transform: translateY(100vh); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+}
+
+/* 💖 corazones */
+.corazon {
+    position: absolute;
+    z-index: 9;
+    font-size: 20px;
+    animation: subir 6s linear infinite;
+}
+
+@keyframes subir {
+    0% { transform: translateY(100vh); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+}
+
+/* 🎬 final */
+.final {
+    position: absolute;
+    top: 40%;
+    width: 100%;
+    text-align: center;
+    font-size: 50px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 0 30px #ff1493;
+    opacity: 0;
+    z-index: 20;
+}
+</style>
+</head>
+
+<body>
+
+<div class="fondo"></div>
+<div class="overlay"></div>
+<canvas id="tree"></canvas>
+
+<div id="final" class="final"></div>
+
+<script>
+const canvas = document.getElementById("tree");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resize();
+
+/* 🌳 árbol */
+function drawTree(x,y,len,angle,width){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle*Math.PI/180);
+
+    ctx.strokeStyle="#5a3825";
+    ctx.lineWidth=width;
+
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.lineTo(0,-len);
+    ctx.stroke();
+
+    if(len<10){
+        for(let i=0;i<4;i++){
+            ctx.fillStyle=["#ff9ecb","#ffc1da","#ffd6e8"][Math.floor(Math.random()*3)];
+            ctx.beginPath();
+            ctx.arc((Math.random()-0.5)*15,-len+(Math.random()*10),4,0,Math.PI*2);
+            ctx.fill();
+        }
+        ctx.restore();
+        return;
+    }
+
+    drawTree(0,-len,len*0.75,angle+12,width*0.7);
+    drawTree(0,-len,len*0.75,angle-12,width*0.7);
+    drawTree(0,-len,len*0.7,angle+4,width*0.6);
+
+    ctx.restore();
+}
+
+drawTree(canvas.width/2, canvas.height, 130, 0, 12);
+
+/* 💬 apodos */
+const palabras = [
+    "mi amor 💖","mi vida 💕","reyna de las corea 👑",
+    "hermosa ✨","mi todo 🫶","mi princesa 👸",
+    "mi cielo ☁️","mi corazón ❤️"
+];
+
+let atrapados = 0;
+
+function crearMensaje(){
+    const div=document.createElement("div");
+    div.className="mensaje";
+    div.innerText=palabras[Math.floor(Math.random()*palabras.length)];
+    div.style.left=Math.random()*window.innerWidth+"px";
+
+    div.onclick=()=>{
+        div.remove();
+        atrapados++;
+        if(atrapados>=10) mostrarFinal();
+    };
+
+    document.body.appendChild(div);
+    setTimeout(()=>div.remove(),10000);
+}
+
+setInterval(crearMensaje,1000);
+
+/* 💖 corazones */
+function crearCorazon(){
+    const c=document.createElement("div");
+    c.className="corazon";
+    c.innerText="💖";
+    c.style.left=Math.random()*window.innerWidth+"px";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),6000);
+}
+
+setInterval(crearCorazon,500);
+
+/* 🎬 final */
+function mostrarFinal(){
+    const texto="💖 Contigo hasta el fin del mundo 💖\nDe verdad una gran disculpa amada mía";
+    const final=document.getElementById("final");
+    final.style.opacity=1;
+
+    let i=0;
+    final.innerHTML="";
+
+    function escribir(){
+        if(i<texto.length){
+            final.innerHTML+=texto[i]==="\n"?"<br>":texto[i];
+            i++;
+            setTimeout(escribir,40);
+        }
+    }
+    escribir();
+}
+
+window.addEventListener("resize",()=>{
+    resize();
+    drawTree(canvas.width/2, canvas.height, 130, 0, 12);
+});
+</script>
+
+</body>
+</html>
